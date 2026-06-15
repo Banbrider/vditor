@@ -1,12 +1,13 @@
 {
-    "name": "vditor",
-    "version": "13.11.2",
-    "description": "♏ 易于使用的 Markdown 编辑器，为适配不同的应用场景而生",
-    "author": "Vanessa <v@b3log.org> (http://vanessa.b3log.org)",
-    "homepage": "https://b3log.org/vditor",
-    "jsdelivr": "dist/index.min.js",
+    "name": "@banbrider/vditor",
+    "version": "1.0.0",
+    "description": "♏ 基于 Vditor 的 Markdown 编辑器，为适配不同的应用场景而生",
+    "author": "banbrider",
+    "homepage": "https://github.com/banbrider/vditor",
     "main": "dist/index.js",
-    "funding": "https://ld246.com/sponsor",
+    "publishConfig": {
+        "access": "public"
+    },
     "files": [
         "dist/*",
         "src/index.ts",
@@ -59,9 +60,9 @@
         "webpack-dev-server": "^5.1.0"
     },
     "license": "MIT",
-    "repository": "git://github.com/Vanessa219/vditor.git",
+    "repository": "https://github.com/banbrider/vditor.git",
     "bugs": {
-        "url": "https://github.com/Vanessa219/vditor/issues"
+        "url": "https://github.com/banbrider/vditor/issues"
     },
     "scripts": {
         "lint": "eslint eslint.config.mjs",
@@ -73,6 +74,6 @@
     "keywords": [
         "editor",
         "markdown",
-        "b3log"
+        "vditor"
     ]
 }
