@@ -1,6 +1,6 @@
 {
     "name": "@banbrider/vditor",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "description": "♏ 基于 Vditor 的 Markdown 编辑器，为适配不同的应用场景而生",
     "author": "banbrider",
     "homepage": "https://github.com/banbrider/vditor",
