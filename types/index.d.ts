@@ -817,6 +817,20 @@ interface IOptions {
 
     /** 对 wysiwyg 模式下的工具栏进行自定义 */
     customWysiwygToolbar?(type: TWYSISYGToolbar, element: HTMLElement): void
+
+    /** 协作编辑配置 */
+    collaboration?: {
+        /** 是否在编辑器初始化后自动开启协作模式。默认值: false */
+        enable?: boolean;
+        /** 标记被添加时触发 */
+        onMarkAdded?: (mark: ICollaboratorMarkStore) => void;
+        /** 标记被移除时触发 */
+        onMarkRemoved?: (markId: string, userId: string) => void;
+        /** 所有标记被清除时触发 */
+        onMarksCleared?: () => void;
+        /** 标记位置因编辑而漂移时触发 */
+        onMarkShifted?: (markId: string, oldOffset: number, newOffset: number) => void;
+    };
 }
 
 interface IEChart {
@@ -922,16 +936,34 @@ interface IVditor {
         addMark(range: Range, userId: string, userName: string, color?: string): string | null;
         applyMarks(marksData: ICollaboratorMarkData[]): void;
         removeMark(markId: string): void;
+        removeMarksByUser(userId: string): void;
         clearMarks(): void;
         refreshMarks(): void;
+        getMarks(): ICollaboratorMarkStore[];
         installRefreshHook(): void;
         uninstallRefreshHook(): void;
+        setCallbacks(callbacks: ICollaborationCallbacks): void;
     };
 }
 
 interface ICommentsData {
     id: string;
     top: number;
+}
+
+/** 协作标记变更类型 */
+type TCollaboratorMarkType = 'INSERT' | 'DELETE' | 'MODIFY';
+
+/** 协作标记回调 */
+interface ICollaborationCallbacks {
+    /** 标记被添加时触发 */
+    onMarkAdded?: (mark: ICollaboratorMarkStore) => void;
+    /** 标记被移除时触发 */
+    onMarkRemoved?: (markId: string, userId: string) => void;
+    /** 所有标记被清除时触发 */
+    onMarksCleared?: () => void;
+    /** 标记位置因编辑而漂移时触发 */
+    onMarkShifted?: (markId: string, oldOffset: number, newOffset: number) => void;
 }
 
 /** 协作标记存储数据 */
@@ -942,6 +974,20 @@ interface ICollaboratorMarkStore {
     color: string;
     /** 锚点文本，用于在 DOM 中定位标记 */
     textAnchor: string;
+    /** 变更类型：INSERT=插入(绿色下划线), DELETE=删除(红色删除线), MODIFY=修改(蓝色下划线，默认) */
+    type?: TCollaboratorMarkType;
+    /** 操作版本号（OT 版本追踪） */
+    version?: number;
+    /** TTL 自动过期时间（毫秒），0 = 不自动过期 */
+    ttl?: number;
+    /** 标记的自定义 CSS 类名 */
+    className?: string;
+    /** 行内样式覆盖 */
+    style?: Partial<CSSStyleDeclaration>;
+    /** 文本起始偏移量（用于位置漂移追踪） */
+    startOffset?: number;
+    /** 段落块索引（用于位置漂移追踪） */
+    blockIndex?: number;
 }
 
 /** 协作标记数据（外部输入） */
@@ -958,6 +1004,16 @@ interface ICollaboratorMarkData {
     startOffset: number;
     /** 文本结束偏移量 */
     endOffset: number;
-    /** 段落块索引（wysiwyg模式下 [data-block="0"] 的索引），默认 0 */
+    /** 段落块索引（wysiwyg模式下 [data-block="0"] 的索引），不传则使用全局跨 block 绝对偏移量 */
     blockIndex?: number;
+    /** 变更类型：INSERT=插入(绿色下划线), DELETE=删除(红色删除线), MODIFY=修改(蓝色下划线) */
+    type?: TCollaboratorMarkType;
+    /** 操作版本号（OT 版本追踪） */
+    version?: number;
+    /** TTL 自动过期时间（毫秒），0 = 不自动过期。用于"别人的修改高亮几秒后消退" */
+    ttl?: number;
+    /** 标记的自定义 CSS 类名 */
+    className?: string;
+    /** 行内样式覆盖 */
+    style?: Partial<CSSStyleDeclaration>;
 }

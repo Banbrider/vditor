@@ -18,7 +18,20 @@
     // 嵌套的内层 span：通过 padding-bottom 将第二条线向下推，形成双线效果
     &--nested {
       padding-bottom: 3px;
-      // 第二条线使用自己的 --collaborator-color
+    }
+
+    // 插入标记：绿色下划线
+    &[data-collaborator-type="INSERT"] {
+      border-bottom: 2px solid #34a853;
+      --collaborator-color: #34a853;
+    }
+
+    // 删除标记：红色删除线
+    &[data-collaborator-type="DELETE"] {
+      border-bottom: none;
+      text-decoration: line-through;
+      color: #ea4335;
+      --collaborator-color: #ea4335;
     }
   }
 }

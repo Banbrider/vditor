@@ -55,6 +55,10 @@
         #collab-panel button.danger:hover { background: #d33426; }
         #collab-panel button.on { background: #34a853; color: #fff; border-color: #34a853; }
         #collab-panel button.off { background: #ea4335; color: #fff; border-color: #ea4335; }
+        #collab-panel button.green { background: #34a853; color: #fff; border-color: #34a853; }
+        #collab-panel button.green:hover { background: #2d9248; }
+        #collab-panel button.red { background: #ea4335; color: #fff; border-color: #ea4335; }
+        #collab-panel button.red:hover { background: #d33426; }
 
         #collab-panel .status {
             display: inline-block;
@@ -76,6 +80,17 @@
             color: #5f6368; font-size: 11px; margin-top: 8px;
         }
 
+        /* 标记统计 */
+        #marks-stats {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e8f0fe;
+            color: #1967d2;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+
         /* 日志区 */
         #log-area {
             max-width: 900px;
@@ -86,11 +101,14 @@
             border-radius: 6px;
             font-family: Consolas, "Liberation Mono", monospace;
             font-size: 11px;
-            max-height: 120px;
+            max-height: 200px;
             overflow-y: auto;
         }
         #log-area .log-line { margin: 2px 0; }
         #log-area .log-time { color: #6a9955; margin-right: 8px; }
+        #log-area .log-highlight { color: #fbbc04; }
+        #log-area .log-insert { color: #34a853; }
+        #log-area .log-delete { color: #ea4335; }
     </style>
 </head>
 <body>
@@ -102,21 +120,53 @@
 
 <!-- 协作控制面板 -->
 <div id="collab-panel">
-    <h3>👥 协作编辑标记测试面板</h3>
-    <div class="btn-group">
+    <h3>👥 协作编辑标记测试面板
+        <span id="marks-stats" style="display:none">标记: <span id="marks-count">0</span></span>
+    </h3>
+
+    <!-- 基础操作 -->
+    <div class="btn-group" style="margin-bottom:8px">
         <button id="btn-enable" class="primary" onclick="enableCollab()">🔛 开启协作模式</button>
         <button id="btn-disable" class="danger" onclick="disableCollab()">🔒 关闭协作模式</button>
         <span class="status disabled" id="status-badge">已关闭</span>
         <span class="separator"></span>
-        <button onclick="addAliceMark()" title="选中文字后点击">👩 Alice 标记选区</button>
-        <button onclick="addBobMark()" title="选中文字后点击">👨 Bob 标记选区</button>
-        <button onclick="addCharlieMark()" title="选中文字后点击">🧑 Charlie 标记选区</button>
+        <button onclick="addAliceMark()">👩 Alice 标记选区</button>
+        <button onclick="addBobMark()">👨 Bob 标记选区</button>
+        <button onclick="addCharlieMark()">🧑 Charlie 标记选区</button>
         <span class="separator"></span>
-        <button onclick="applySampleMarks()">📋 批量标记演示</button>
-        <button onclick="clearAllMarks()">🗑 清除全部标记</button>
+        <button onclick="clearAllMarks()">🗑 清除全部</button>
     </div>
-    <div class="tip">💡 提示：先在编辑器中选中一段文字，再点击用户按钮即可添加协作标记。悬停标记文字可查看编辑者。<br>
-    ✅ 支持跨多行选区 | ✅ 编辑文字后标记自动保持（通过 refresh 机制恢复） | ✅ 开启模式后标记会持续存在</div>
+
+    <!-- 🆕 type 字段测试：INSERT/DELETE -->
+    <div class="btn-group" style="margin-bottom:8px">
+        <strong style="font-size:12px">🆕 变更类型：</strong>
+        <button class="green" onclick="applyInsertMarks()" title="绿色下划线">✅ 批量 INSERT</button>
+        <button class="red" onclick="applyDeleteMarks()" title="红色删除线">❌ 批量 DELETE</button>
+        <button onclick="applyMixedMarks()" title="混合 INSERT/DELETE/MODIFY">🔀 混合类型</button>
+    </div>
+
+    <!-- 🆕 全局偏移量 + TTL + 版本号 -->
+    <div class="btn-group" style="margin-bottom:8px">
+        <strong style="font-size:12px">🆕 高级特性：</strong>
+        <button onclick="applyGlobalOffsetMarks()" title="不传 blockIndex，自动跨 block 定位">🌐 全局偏移量</button>
+        <button onclick="applyTTLMarks()" title="3 秒后自动消退">⏱ TTL 自动过期(3s)</button>
+        <button onclick="applyVersionMarks()" title="带版本号的标记">📌 版本号标记</button>
+    </div>
+
+    <!-- 🆕 管理方法 -->
+    <div class="btn-group" style="margin-bottom:8px">
+        <strong style="font-size:12px">🆕 标记管理：</strong>
+        <button onclick="showAllMarks()">📊 列出所有标记</button>
+        <button onclick="removeAliceMarks()">🗑 移除 Alice 标记</button>
+        <button onclick="removeBobMarks()">🗑 移除 Bob 标记</button>
+        <button onclick="refreshMarks()">🔄 手动刷新</button>
+    </div>
+
+    <div class="tip">
+        💡 提示：先在编辑器中选中文字，再点击用户按钮即可添加协作标记。悬停标记文字可查看编辑者。<br>
+        ✅ INSERT=绿色下划线 | ❌ DELETE=红色删除线 | ✏️ MODIFY=蓝色虚线（默认）<br>
+        🆕 回调日志会实时显示在下方
+    </div>
 </div>
 
 <!-- 日志输出 -->

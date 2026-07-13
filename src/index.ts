@@ -413,6 +413,21 @@ class Vditor extends VditorMethod {
         this.vditor.collaboration?.clearMarks();
     }
 
+    /** 按用户批量移除协作者标记 */
+    public removeCollaboratorMarksByUser(userId: string) {
+        this.vditor.collaboration?.removeMarksByUser(userId);
+    }
+
+    /** 获取所有协作者标记的只读快照 */
+    public getCollaboratorMarks(): ICollaboratorMarkStore[] {
+        return this.vditor.collaboration?.getMarks() || [];
+    }
+
+    /** 手动刷新协作者标记（在 undo/redo 等操作后调用） */
+    public refreshCollaboratorMarks() {
+        this.vditor.collaboration?.refreshMarks();
+    }
+
     /** 销毁编辑器 */
     public destroy() {
         this.vditor.element.innerHTML = this.vditor.originalInnerHTML;
@@ -569,6 +584,20 @@ class Vditor extends VditorMethod {
 
         // 协作编辑模块（默认不启用）
         this.vditor.collaboration = new Collaboration(this.vditor);
+        // 传入回调（如果有配置）
+        if (mergedOptions.collaboration) {
+            const { enable, onMarkAdded, onMarkRemoved, onMarksCleared, onMarkShifted } = mergedOptions.collaboration;
+            this.vditor.collaboration.setCallbacks({
+                onMarkAdded,
+                onMarkRemoved,
+                onMarksCleared,
+                onMarkShifted,
+            });
+            // 自动开启协作模式
+            if (enable) {
+                this.enableCollaboration();
+            }
+        }
 
         addScript(
             mergedOptions._lutePath ||
