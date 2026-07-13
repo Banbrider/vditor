@@ -917,9 +917,47 @@ interface IVditor {
         composingLock: boolean,
         preventInput: boolean,
     };
+    collaboration?: {
+        enabled: boolean;
+        addMark(range: Range, userId: string, userName: string, color?: string): string | null;
+        applyMarks(marksData: ICollaboratorMarkData[]): void;
+        removeMark(markId: string): void;
+        clearMarks(): void;
+        refreshMarks(): void;
+        installRefreshHook(): void;
+        uninstallRefreshHook(): void;
+    };
 }
 
 interface ICommentsData {
     id: string;
     top: number;
+}
+
+/** 协作标记存储数据 */
+interface ICollaboratorMarkStore {
+    markId: string;
+    userId: string;
+    userName: string;
+    color: string;
+    /** 锚点文本，用于在 DOM 中定位标记 */
+    textAnchor: string;
+}
+
+/** 协作标记数据（外部输入） */
+interface ICollaboratorMarkData {
+    /** 标记ID，不传则自动生成 */
+    markId?: string;
+    /** 编辑者用户ID */
+    userId: string;
+    /** 编辑者用户名（用于 tooltip 显示） */
+    userName: string;
+    /** 标记颜色，不传则自动分配 */
+    color?: string;
+    /** 文本起始偏移量 */
+    startOffset: number;
+    /** 文本结束偏移量 */
+    endOffset: number;
+    /** 段落块索引（wysiwyg模式下 [data-block="0"] 的索引），默认 0 */
+    blockIndex?: number;
 }

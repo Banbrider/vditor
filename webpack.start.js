@@ -23,6 +23,7 @@ module.exports = {
         "render.js": "./demo/render.js",
         "jest-puppeteer.js": "./demo/jest-puppeteer.js",
         "comment.js": "./demo/comment.js",
+        "collaboration.js": "./demo/collaboration.ts",
     },
     resolve: {
         extensions: [".js", ".ts", ".png", ".less"],
@@ -117,6 +118,11 @@ module.exports = {
             filename: "./comment.html",
             template: "./demo/comment.html",
         }),
+        new HtmlWebpackPlugin({
+            chunks: ["collaboration.js"],
+            filename: "./collaboration.html",
+            template: "./demo/collaboration.html",
+        }),
         new webpack.DefinePlugin({
             VDITOR_VERSION: JSON.stringify(pkg.version),
         }),
@@ -133,7 +139,7 @@ module.exports = {
         static: {
             directory: path.join(__dirname, "."),
         },
-        port: 9000,
+        port: 9900,
         host: "0.0.0.0",
         proxy: [{
             context: ["/api"],

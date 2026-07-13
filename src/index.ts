@@ -1,42 +1,42 @@
 import "./assets/less/index.less";
 import VditorMethod from "./method";
-import {Constants, VDITOR_VERSION} from "./ts/constants";
-import {DevTools} from "./ts/devtools/index";
-import {Hint} from "./ts/hint/index";
-import {IR} from "./ts/ir/index";
-import {input as irInput} from "./ts/ir/input";
-import {processAfterRender} from "./ts/ir/process";
-import {getHTML} from "./ts/markdown/getHTML";
-import {getMarkdown} from "./ts/markdown/getMarkdown";
-import {setLute} from "./ts/markdown/setLute";
-import {Outline} from "./ts/outline/index";
-import {Preview} from "./ts/preview/index";
-import {Resize} from "./ts/resize/index";
-import {Editor} from "./ts/sv/index";
-import {inputEvent} from "./ts/sv/inputEvent";
-import {processAfterRender as processSVAfterRender, processPaste} from "./ts/sv/process";
-import {Tip} from "./ts/tip/index";
-import {Toolbar} from "./ts/toolbar/index";
-import {disableToolbar, hidePanel} from "./ts/toolbar/setToolbar";
-import {enableToolbar} from "./ts/toolbar/setToolbar";
-import {initUI, UIUnbindListener} from "./ts/ui/initUI";
-import {setCodeTheme} from "./ts/ui/setCodeTheme";
-import {setContentTheme} from "./ts/ui/setContentTheme";
-import {setPreviewMode} from "./ts/ui/setPreviewMode";
-import {setTheme} from "./ts/ui/setTheme";
-import {Undo} from "./ts/undo/index";
-import {Upload} from "./ts/upload/index";
-import {addScript, addScriptSync} from "./ts/util/addScript";
-import {getSelectText} from "./ts/util/getSelectText";
-import {Options} from "./ts/util/Options";
-import {processCodeRender} from "./ts/util/processCode";
-import {getCursorPosition, getEditorRange, insertHTML} from "./ts/util/selection";
-import {afterRenderEvent} from "./ts/wysiwyg/afterRenderEvent";
-import {WYSIWYG} from "./ts/wysiwyg/index";
-import {input} from "./ts/wysiwyg/input";
-import {renderDomByMd} from "./ts/wysiwyg/renderDomByMd";
-import {execAfterRender, insertEmptyBlock} from "./ts/util/fixBrowserBehavior";
-import {accessLocalStorage} from "./ts/util/compatibility";
+import { Collaboration } from "./ts/collaboration/index";
+import { Constants, VDITOR_VERSION } from "./ts/constants";
+import { DevTools } from "./ts/devtools/index";
+import { Hint } from "./ts/hint/index";
+import { IR } from "./ts/ir/index";
+import { input as irInput } from "./ts/ir/input";
+import { processAfterRender } from "./ts/ir/process";
+import { getHTML } from "./ts/markdown/getHTML";
+import { getMarkdown } from "./ts/markdown/getMarkdown";
+import { setLute } from "./ts/markdown/setLute";
+import { Outline } from "./ts/outline/index";
+import { Preview } from "./ts/preview/index";
+import { Resize } from "./ts/resize/index";
+import { Editor } from "./ts/sv/index";
+import { inputEvent } from "./ts/sv/inputEvent";
+import { processPaste, processAfterRender as processSVAfterRender } from "./ts/sv/process";
+import { Tip } from "./ts/tip/index";
+import { Toolbar } from "./ts/toolbar/index";
+import { disableToolbar, enableToolbar, hidePanel } from "./ts/toolbar/setToolbar";
+import { initUI, UIUnbindListener } from "./ts/ui/initUI";
+import { setCodeTheme } from "./ts/ui/setCodeTheme";
+import { setContentTheme } from "./ts/ui/setContentTheme";
+import { setPreviewMode } from "./ts/ui/setPreviewMode";
+import { setTheme } from "./ts/ui/setTheme";
+import { Undo } from "./ts/undo/index";
+import { Upload } from "./ts/upload/index";
+import { addScript, addScriptSync } from "./ts/util/addScript";
+import { accessLocalStorage } from "./ts/util/compatibility";
+import { execAfterRender, insertEmptyBlock } from "./ts/util/fixBrowserBehavior";
+import { getSelectText } from "./ts/util/getSelectText";
+import { Options } from "./ts/util/Options";
+import { processCodeRender } from "./ts/util/processCode";
+import { getCursorPosition, getEditorRange, insertHTML } from "./ts/util/selection";
+import { afterRenderEvent } from "./ts/wysiwyg/afterRenderEvent";
+import { WYSIWYG } from "./ts/wysiwyg/index";
+import { input } from "./ts/wysiwyg/input";
+import { renderDomByMd } from "./ts/wysiwyg/renderDomByMd";
 
 class Vditor extends VditorMethod {
     public readonly version: string;
@@ -365,6 +365,54 @@ class Vditor extends VditorMethod {
         this.vditor.undo.addToUndoStack(this.vditor);
     }
 
+    /** 开启协作编辑模式 */
+    public enableCollaboration() {
+        if (!this.vditor.collaboration) {
+            this.vditor.collaboration = new Collaboration(this.vditor);
+        }
+        this.vditor.collaboration.enabled = true;
+        this.vditor.collaboration.installRefreshHook();
+    }
+
+    /** 关闭协作编辑模式 */
+    public disableCollaboration() {
+        if (this.vditor.collaboration) {
+            this.vditor.collaboration.enabled = false;
+            this.vditor.collaboration.clearMarks();
+            this.vditor.collaboration.uninstallRefreshHook();
+        }
+    }
+
+    /** 对当前选区添加协作者标记，返回 markId */
+    public addCollaboratorMark(userId: string, userName: string, color?: string): string | null {
+        if (!this.vditor.collaboration?.enabled) {
+            return null;
+        }
+        const range = getEditorRange(this.vditor);
+        if (range.collapsed) {
+            return null;
+        }
+        return this.vditor.collaboration.addMark(range, userId, userName, color);
+    }
+
+    /** 批量应用协作者标记 */
+    public applyCollaboratorMarks(marks: ICollaboratorMarkData[]) {
+        if (!this.vditor.collaboration?.enabled) {
+            return;
+        }
+        this.vditor.collaboration.applyMarks(marks);
+    }
+
+    /** 移除指定协作者标记 */
+    public removeCollaboratorMark(markId: string) {
+        this.vditor.collaboration?.removeMark(markId);
+    }
+
+    /** 清除所有协作者标记 */
+    public clearCollaboratorMarks() {
+        this.vditor.collaboration?.clearMarks();
+    }
+
     /** 销毁编辑器 */
     public destroy() {
         this.vditor.element.innerHTML = this.vditor.originalInnerHTML;
@@ -375,6 +423,7 @@ class Vditor extends VditorMethod {
             iconScript.remove();
         }
         this.clearCache();
+        this.vditor.collaboration?.clearMarks();
 
         UIUnbindListener();
         this.vditor.wysiwyg.unbindListener();
@@ -517,6 +566,9 @@ class Vditor extends VditorMethod {
         if (mergedOptions.upload.url || mergedOptions.upload.handler) {
             this.vditor.upload = new Upload();
         }
+
+        // 协作编辑模块（默认不启用）
+        this.vditor.collaboration = new Collaboration(this.vditor);
 
         addScript(
             mergedOptions._lutePath ||

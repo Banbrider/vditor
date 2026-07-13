@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+    <title>协作编辑标记 — Vditor Collaboration Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0 20px;
+            font-family: "Helvetica Neue", "Luxi Sans", "DejaVu Sans",
+                "Hiragino Sans GB", "Microsoft Yahei", sans-serif;
+        }
+        .nav {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .nav a { color: #4285f4; }
+
+        /* 控制面板 */
+        #collab-panel {
+            margin: 10px auto 15px;
+            max-width: 900px;
+            padding: 12px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        #collab-panel h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: #333;
+        }
+        #collab-panel .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        #collab-panel button {
+            padding: 5px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        #collab-panel button:hover { background: #e8eaed; }
+        #collab-panel button.primary { background: #4285f4; color: #fff; border-color: #4285f4; }
+        #collab-panel button.primary:hover { background: #3367d6; }
+        #collab-panel button.danger { background: #ea4335; color: #fff; border-color: #ea4335; }
+        #collab-panel button.danger:hover { background: #d33426; }
+        #collab-panel button.on { background: #34a853; color: #fff; border-color: #34a853; }
+        #collab-panel button.off { background: #ea4335; color: #fff; border-color: #ea4335; }
+
+        #collab-panel .status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        #collab-panel .status.enabled { background: #e6f4ea; color: #137333; }
+        #collab-panel .status.disabled { background: #fce8e6; color: #c5221f; }
+
+        #collab-panel .separator {
+            width: 1px; height: 24px; background: #dadce0;
+            display: inline-block; margin: 0 4px;
+        }
+
+        #collab-panel .tip {
+            color: #5f6368; font-size: 11px; margin-top: 8px;
+        }
+
+        /* 日志区 */
+        #log-area {
+            max-width: 900px;
+            margin: 0 auto 20px;
+            padding: 8px 12px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 6px;
+            font-family: Consolas, "Liberation Mono", monospace;
+            font-size: 11px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        #log-area .log-line { margin: 2px 0; }
+        #log-area .log-time { color: #6a9955; margin-right: 8px; }
+    </style>
+</head>
+<body>
+<div class="vditor-reset nav">
+    <a href="https://b3log.org/vditor" target="_blank">Vditor 官网</a> &nbsp;|&nbsp;
+    <a href="/index.html">主 Demo</a> &nbsp;|&nbsp;
+    <strong>协作编辑标记 Demo</strong>
+</div>
+
+<!-- 协作控制面板 -->
+<div id="collab-panel">
+    <h3>👥 协作编辑标记测试面板</h3>
+    <div class="btn-group">
+        <button id="btn-enable" class="primary" onclick="enableCollab()">🔛 开启协作模式</button>
+        <button id="btn-disable" class="danger" onclick="disableCollab()">🔒 关闭协作模式</button>
+        <span class="status disabled" id="status-badge">已关闭</span>
+        <span class="separator"></span>
+        <button onclick="addAliceMark()" title="选中文字后点击">👩 Alice 标记选区</button>
+        <button onclick="addBobMark()" title="选中文字后点击">👨 Bob 标记选区</button>
+        <button onclick="addCharlieMark()" title="选中文字后点击">🧑 Charlie 标记选区</button>
+        <span class="separator"></span>
+        <button onclick="applySampleMarks()">📋 批量标记演示</button>
+        <button onclick="clearAllMarks()">🗑 清除全部标记</button>
+    </div>
+    <div class="tip">💡 提示：先在编辑器中选中一段文字，再点击用户按钮即可添加协作标记。悬停标记文字可查看编辑者。<br>
+    ✅ 支持跨多行选区 | ✅ 编辑文字后标记自动保持（通过 refresh 机制恢复） | ✅ 开启模式后标记会持续存在</div>
+</div>
+
+<!-- 日志输出 -->
+<div id="log-area"></div>
+
+<!-- 编辑器挂载点 -->
+<div id="vditor">
+    <h1>协作编辑示例文档</h1>
+    <p>这是一段用于测试协作编辑标记功能的示例文本。</p>
+    <p>每个协作者编辑的内容都会用不同颜色高亮显示，你可以将鼠标悬停在彩色标记上查看编辑者信息。</p>
+    <ul>
+        <li>Alice 负责前端开发</li>
+        <li>Bob 负责后端开发</li>
+        <li>Charlie 负责测试</li>
+    </ul>
+    <p>请选中任意文字，然后点击上方用户按钮来模拟协作者的编辑标记。</p>
+</div>
+</body>
+</html>
