@@ -128,10 +128,10 @@ module.exports = {
         }),
         new CopyPlugin({
             patterns: [
-                { from: "src/css", to: "css" },
-                { from: "src/images", to: "images" },
-                { from: "src/js", to: "js" },
-                { from: "types", to: "types" },
+                { from: "src/css", to: "dist/css" },
+                { from: "src/images", to: "dist/images" },
+                { from: "src/js", to: "dist/js" },
+                { from: "types", to: "dist/types" },
             ],
         }),
     ],

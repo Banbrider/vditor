@@ -14,7 +14,6 @@ import { Outline } from "./ts/outline/index";
 import { Preview } from "./ts/preview/index";
 import { Resize } from "./ts/resize/index";
 import { Editor } from "./ts/sv/index";
-import { inputEvent } from "./ts/sv/inputEvent";
 import { processPaste, processAfterRender as processSVAfterRender } from "./ts/sv/process";
 import { Tip } from "./ts/tip/index";
 import { Toolbar } from "./ts/toolbar/index";
